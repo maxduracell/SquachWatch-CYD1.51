@@ -137,7 +137,7 @@ def patch_tft_espi_for_c5(env):
         print("TFT_eSPI: added ESP32-C5 branch to %s" % fname)
 
 
-if env["PIOENV"] in ("nm-cyd-c5", "marauder-v8", "waveshare-c5-28", "ws-c5-35", "ws-c5-35-gps"):
+if env["PIOENV"] in ("nm-cyd-c5", "nm-cyd-c5-gps", "marauder-v8", "waveshare-c5-28", "ws-c5-35", "ws-c5-35-gps", "nicemcu-c5"):
     patch_tft_espi_for_c5(env)
 
 

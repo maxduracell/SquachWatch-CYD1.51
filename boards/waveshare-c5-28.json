@@ -26,15 +26,14 @@
   },
   "connectivity": [
     "wifi",
-    "bluetooth",
-    "zigbee",
-    "thread"
+    "bluetooth"
   ],
   "debug": {
     "openocd_target": "esp32c5.cfg"
   },
   "frameworks": [
-    "arduino"
+    "arduino",
+    "espidf"
   ],
   "name": "Waveshare ESP32-C5-Touch-LCD-2.8",
   "upload": {

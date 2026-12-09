@@ -95,6 +95,9 @@ static bool s_senseNoBleBoot = false;   // this boot skipped Bluetooth for it
 #if defined(WAVESHARE_C5)
 #include "waveshare_c5_board.h"   // the CH32 helper (reset, backlight) and the CST3530
 #endif
+#if defined(NICEMCU_C5)
+#include "nicemcu_c5_board.h"
+#endif
 #if defined(WS_C5_35)
 // Waveshare C5 3.5": the 0x24 I/O expander (panel power, LCD/touch reset,
 // backlight) and the FT6336 capacitive touch, both on the shared I2C bus.
@@ -768,7 +771,7 @@ static uint8_t*     s_frameB = nullptr;
 // into the other buffer once (see pushFrame()).
 static int          s_pushedState = -1;
 #endif
-#if defined(NM_CYD_C5) && !defined(WS_C5_35)
+#if defined(NM_CYD_C5) && !defined(WS_C5_35) && !defined(NICEMCU_C5)
 // The touch sample pushFrame() takes while the bus is free, for pollTouch().
 // The C5's touch shares the display's SPI bus; the Freenove S3's is on I2C
 // and reads whenever it likes. (Not WS_C5_35: its FT6336 is on I2C too, so it
@@ -954,7 +957,7 @@ static uint16_t CAP_NY_MIN = TAB5_CAP_NY_MIN, CAP_NY_MAX = TAB5_CAP_NY_MAX;
 // The ST77922's own touch reports panel pixels too: a pass-through.
 static uint16_t CAP_NX_MIN = St77922Touch::NX_MIN, CAP_NX_MAX = St77922Touch::NX_MAX;
 static uint16_t CAP_NY_MIN = St77922Touch::NY_MIN, CAP_NY_MAX = St77922Touch::NY_MAX;
-#elif defined(WAVESHARE_C5)
+#elif defined(WAVESHARE_C5) || defined(NICEMCU_C5)
 // The CST3530 is expected to report the panel's own 240x320 pixels (Waveshare's
 // demo hands its numbers to LVGL unscaled). A starting point only: the
 // five-target calibration still runs on first boot.
@@ -1137,7 +1140,7 @@ static void idleWait(uint32_t ms) {
 }
 
 static bool sampleTouchRaw(int16_t& a, int16_t& b) {
-#if defined(NM_CYD_C5) && !defined(WS_C5_35)
+#if defined(NM_CYD_C5) && !defined(WS_C5_35) && !defined(NICEMCU_C5)
     if (s_tsValid) { a = s_tsA; b = s_tsB; return s_tsDown; }
     FramePush::busLock();
     const bool down = readTouchRaw(a, b);
@@ -3029,6 +3032,11 @@ static bool readTouchRaw(int16_t& a, int16_t& b) {
     if (!Tab5Touch::read(x, y)) return false;
     a = x; b = y;
     return true;
+#elif defined(NICEMCU_C5)
+    uint16_t x, y;
+    if (!Cst816d::read(x, y)) return false;
+    a = (int16_t)x; b = (int16_t)y;
+    return true;
 #elif defined(WAVESHARE_C5)
     uint16_t x, y;
     if (!Cst3530::read(x, y)) return false;
@@ -3211,7 +3219,7 @@ static bool s_screenDimmed = false;
 #define SQW_BOOT_BTN 0
 #endif
 #if SQW_BOOT_BTN
-#if defined(WS_C5_35)
+#if defined(WS_C5_35) || defined(NICEMCU_C5)
 static constexpr uint8_t BOOT_BUTTON_PIN = 28;
 #else
 static constexpr uint8_t BOOT_BUTTON_PIN = 0;
@@ -6545,7 +6553,7 @@ void setup() {
 #if SQW_BOOT_POWEROFF
     powerDiaryBoot();
 #endif
-#if defined(SQW_S3) || defined(TAB5) || defined(WAVESHARE_C5)
+#if defined(SQW_S3) || defined(TAB5) || defined(WAVESHARE_C5) || defined(NICEMCU_C5) 
     // Native USB: with nothing reading the port, every print would otherwise
     // wait its full timeout for a host, and after the chatty first-boot
     // calibration the loop crawled so slowly the screen looked frozen black.
@@ -6616,7 +6624,7 @@ void setup() {
 // ... and not on the CrowPanel 7, where GPIO21 is the panel's BLUE-0 data
 // line. Driving it high before the panel driver claims it is a stripe down the
 // picture at best.
-#if !defined(AWOK) && !defined(RLPHANTOM) && !defined(RLPHANTOM_R) && !defined(SQW_S3) && !defined(CROWPANEL7) && !defined(CYD32C) && !defined(CYD35C) && !defined(TAB5) && !defined(WAVESHARE_C5) && !defined(WS_C5_35)
+#if !defined(AWOK) && !defined(RLPHANTOM) && !defined(RLPHANTOM_R) && !defined(SQW_S3)  && !defined(CROWPANEL7) && !defined(CYD32C) && !defined(CYD35C) && !defined(TAB5) && !defined(WAVESHARE_C5) && !defined(WS_C5_35) && !defined(NICEMCU_C5)
     pinMode(21, OUTPUT); digitalWrite(21, HIGH);
 #endif
 #if defined(SQW_S3)
@@ -7134,6 +7142,10 @@ void setup() {
     Cst3530::begin();
     usingCapTouch = true;
     Serial.println("Waveshare C5 -- CST3530 capacitive touch.");
+#elif defined(NICEMCU_C5)
+    Cst816d::begin();
+    usingCapTouch = true;
+    Serial.println("NiceMCU C5 -- CST816D capacitive touch.");
 #elif defined(TOUCH_ON_DISPLAY_BUS)
     // AWOK's XPT2046 sits on the display's own shared VSPI bus (TOUCH_CS=21,
     // already armed by TFT_eSPI itself once awok_user_setup.h's #define
@@ -7188,7 +7200,7 @@ void setup() {
         uint32_t windowStart = millis();
         while (millis() - windowStart < 1200) {
             int16_t a, b;
-#if defined(CROWPANEL7) || defined(CYD32C) || defined(CYD35C) || defined(SQW_SMALL) || defined(FREENOVE_S3_35) || defined(TDECK_PLUS) || defined(TAB5) || defined(WAVESHARE_C5) || defined(WS_C5_35)
+#if defined(CROWPANEL7) || defined(CYD32C) || defined(CYD35C) || defined(SQW_SMALL) || defined(FREENOVE_S3_35) || defined(TDECK_PLUS) || defined(TAB5) || defined(WAVESHARE_C5) || defined(WS_C5_35) || defined(NICEMCU_C5)
             // The GT911 (and the ST77922's touch, and the Waveshare C5's
             // FT6336) is neither of the two below; the two-way dispatch polled
             // a capacitive controller that is not on this bus, a hundred bus
@@ -7614,7 +7626,7 @@ static inline void pushFrame(int x, int y) {
         // Between the last push finishing and this one starting the bus is
         // free: the one place touch can be read without waiting on a frame.
         FramePush::asyncWait();
-#if defined(NM_CYD_C5) && !defined(WS_C5_35)
+#if defined(NM_CYD_C5) && !defined(WS_C5_35) && !defined(NICEMCU_C5)
         FramePush::busLock();
         s_tsDown  = readTouchRaw(s_tsA, s_tsB);
         s_tsValid = true;
@@ -7708,7 +7720,7 @@ void consoleFrameShot() {
     if (!frameBufferOk || frame.getColorDepth() != 8 || !frame.getPointer()) { Serial.println("[sense] shot: no 8-bit frame"); return; }
     const uint8_t* px = (const uint8_t*)frame.getPointer();
     const int w = frame.width(), h = frame.height();
-#if defined(SQW_S3) || defined(TAB5) || defined(WAVESHARE_C5)
+#if defined(SQW_S3) || defined(TAB5) || defined(WAVESHARE_C5) || defined(NICEMCU_C5) 
     // Native USB drops what the host has not read yet (setup()); a shot is
     // only ever asked for by a host that is reading, so it may wait for it.
     Serial.setTxTimeoutMs(250);
@@ -7729,7 +7741,7 @@ void consoleFrameShot() {
     }
     free(line);
     Serial.println("#SHOT END");
-#if defined(SQW_S3) || defined(TAB5) || defined(WAVESHARE_C5)
+#if defined(SQW_S3) || defined(TAB5) || defined(WAVESHARE_C5) || defined(NICEMCU_C5) 
     Serial.flush();
     Serial.setTxTimeoutMs(0);
 #endif

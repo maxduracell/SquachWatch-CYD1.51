@@ -50,6 +50,8 @@ extern TFT_eSPI tft;
 // shared-bus branch below.
 #if defined(AWOK)
     #define SD_CS_PIN 14
+#elif defined(NICEMCU_C5)
+    #define SD_CS_PIN -1   // SD CS (GPIO13) conflicts with native USB_DM
 #elif defined(WAVESHARE_C5)
     #define SD_CS_PIN 23
 #elif defined(WS_C5_35)
