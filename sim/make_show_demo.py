@@ -32,6 +32,24 @@ CYAN  = (0, 214, 214)
 # ---- the clips ----
 
 CLIPS = {
+    # v1.52.0 "Stray Cat Strut", 320x240 doubled: ALLEY CAT (her pack from
+    # packs/alleycat, the emulator's card) in her alley, then tapped so she
+    # bolts; the Settings scroll bar; LORA SETTINGS' CUSTOM row typed in; and
+    # a camera alert from the MaxIntel Scout makers.
+    "stray-cat-strut": [
+        ("clear", 120, 150, ["--pet", "8"], {"_EVERY": 2, "_NVS": 1, "SQUACHSIM_FREEROLL": "0", "SQUACHSIM_HUSH": "1", "SQUACHSIM_BATT": "80"}, 900, "A STRAY MOVED IN. ART BY ALLEY CAT."),
+        ("clear", 60, 90, ["--pet", "8", "--tap", "70:62:186"], {"_EVERY": 2, "_NVS": 1, "SQUACHSIM_FREEROLL": "0", "SQUACHSIM_HUSH": "1", "SQUACHSIM_BATT": "80"}, 700, "BOOP HER. SHE HAS THINGS TO SAY."),
+        ("settings", 20, 20, [], {"_EVERY": 2, "_NVS": 1}, 1300, "SETTINGS GOT A BIG SCROLL BAR."),
+        ("lorasettings", 60, 30, ["--tap", "10:100:100"], {"_EVERY": 2, "_NVS": 1, "SQUACHSIM_LORATYPE": "915.0|"}, 1500, "T-DECK: LORA ON YOUR OWN FREQUENCY."),
+        ("alert", 40, 30, ["--alert", "9"], {"_EVERY": 2, "_NVS": 1}, 1500, "THE CAMERA LIST GREW BY 178 MAKERS."),
+    ],
+    # v1.51.2 "Learning to Fly", 320x240 doubled: the emulator's drone, which
+    # now sends a made-up Remote ID broadcast (sim/sim_remote_id.h), its alert
+    # and then its INFO page with the aircraft's and the pilot's positions.
+    "learning-to-fly": [
+        ("alert", 40, 40, ["--alert", "7"], {"_EVERY": 2, "_NVS": 1}, 1300, "A DRONE OVERHEAD. TAP INFO."),
+        ("info", 20, 30, [], {"_EVERY": 2, "_NVS": 1, "SQUACHSIM_INFO_TYPE": "7"}, 2600, "WHERE IT FLIES. WHERE THE PILOT STANDS."),
+    ],
     # v1.51.1 "Bad Touch", 320x240 doubled: still snowing, the new icons on
     # the DEX, an AirTag alert in its new icon, TERMINAL MODE (TIME taps sort
     # now), and HUMAN SENSING on the 2.8in CYD's own size.
